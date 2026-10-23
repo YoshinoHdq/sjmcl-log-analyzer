@@ -223,7 +223,7 @@ const P: ErrorPattern[] = [
     category: "render", severity: "high",
     titleZh: "\u65E0\u6548\u50CF\u7D20\u683C\u5F0F", titleEn: "Invalid Pixel Format",
     descZh: "\u663E\u5361\u9A71\u52A8\u8FD4\u56DE\u4E86\u65E0\u6548\u7684\u50CF\u7D20\u683C\u5F0F", descEn: "Graphics driver returned an invalid pixel format",
-    fixZh: "\xE5\xAE\x8C\xE5\x85\xA8\xE5\x8D\xB8\xE8\xBD\xBD\xE5\xB9\xB6\xE9\x87\x8D\xE6\x96\xB0\xE5\xAE\x89\xE8\xA3\x85\xE6\x98\xBE\xE5\x8D\xA1\xE9\xA9\xB1\xE5\x8A\xA8\xE3\x80\x82\n\xE5\xB0\x9D\xE8\xAF\x95\xE4\xBD\xBF\xE7\x94\xA8\xE5\x8F\xA6\xE4\xB8\x80\xE5\x8F\xB0\xE6\x98\xBE\xE5\x8D\xA1\xEF\xBC\x88\xE5\xA6\x82\xE6\x9C\x89\xE9\x9B\x86\xE6\x88\x90\xE6\x98\xBE\xE5\x8D\xA1\xEF\xBC\x89\xE3\x80\x82",
+    fixZh: "完全卸载并重新安装显卡驱动。\n尝试使用另一台显卡（如有集成显卡）。",
     fixEn: "Completely uninstall and reinstall your graphics driver.\nTry using a different GPU (e.g. integrated graphics if available).",
   },
 
@@ -257,7 +257,7 @@ const P: ErrorPattern[] = [
     category: "jvm", severity: "high",
     titleZh: "\u7A7A\u6307\u9488\u5F02\u5E38", titleEn: "Null Pointer Exception",
     descZh: "\u6E38\u620F\u4EE3\u7801\u5C1D\u8BD5\u8BBF\u95EE\u7A7A\u5BF9\u8C61", descEn: "Game code tried to access a null object",
-    fixZh: "\xE9\x80\x9A\xE5\xB8\xB8\xE6\x8C\x87\xE7\xA4\xBA\xE6\xA8\xA1\xE7\xBB\x84 Bug\u3002\n\xE5\xB0\x9D\xE8\xAF\x95\xE6\x9B\xB4\xE6\x96\xB0\xE7\x9B\xB8\xE5\x85\xB3\xE6\xA8\xA1\xE7\xBB\x84\u6216\u79FB\u9664\u6709\u95EE\u9898\u7684\u6A21\u7EC4\u3002",
+    fixZh: "通常指示模组 Bug\u3002\n尝试更新相关模组\u6216\u79FB\u9664\u6709\u95EE\u9898\u7684\u6A21\u7EC4\u3002",
     fixEn: "Usually indicates a mod bug.\nTry updating the relevant mods or remove the problematic mod.",
   },
   {
@@ -273,7 +273,7 @@ const P: ErrorPattern[] = [
     category: "jvm", severity: "medium",
     titleZh: "\u975E\u6CD5\u53C2\u6570", titleEn: "Illegal Argument",
     descZh: "\u4F20\u9012\u7ED9\u65B9\u6CD5\u7684\u53C2\u6570\u4E0D\u5408\u6CD5", descEn: "Invalid argument passed to a method",
-    fixZh: "\xE5\x8F\xAF\xE8\x83\xBD\xE6\x98\xAF\u6A21\u7EC4\u914D\u7F6E\u9519\u8BEF\u6216\u6A21\u7EC4\u517C\u5BB9\u6027\u95EE\u9898\u3002",
+    fixZh: "可能是\u6A21\u7EC4\u914D\u7F6E\u9519\u8BEF\u6216\u6A21\u7EC4\u517C\u5BB9\u6027\u95EE\u9898\u3002",
     fixEn: "Possible mod configuration error or mod compatibility issue.",
   },
   {
@@ -281,7 +281,7 @@ const P: ErrorPattern[] = [
     category: "jvm", severity: "medium",
     titleZh: "\u6570\u7EC4\u8D8A\u754C", titleEn: "Array Index Out of Bounds",
     descZh: "\u8BBF\u95EE\u4E86\u6570\u7EC4\u4E0D\u5B58\u5728\u7684\u7D22\u5F15", descEn: "Accessed an array index that doesn't exist",
-    fixZh: "\xE9\x80\x9A\xE5\xB8\xB8\xE7\x94\xB1\u6A21\u7EC4 Bug \u5F15\u8D77\uFF0C\u66F4\u65B0\u6216\u79FB\u9664\u6709\u95EE\u9898\u7684\u6A21\u7EC4\u3002",
+    fixZh: "通常由\u6A21\u7EC4 Bug \u5F15\u8D77\uFF0C\u66F4\u65B0\u6216\u79FB\u9664\u6709\u95EE\u9898\u7684\u6A21\u7EC4\u3002",
     fixEn: "Usually caused by a mod bug. Update or remove the problematic mod.",
   },
   {
@@ -297,7 +297,7 @@ const P: ErrorPattern[] = [
     category: "jvm", severity: "medium",
     titleZh: "\u5F02\u6B65\u6267\u884C\u5F02\u5E38", titleEn: "Async Execution Exception",
     descZh: "\u591A\u7EBF\u7A0B\u4EFB\u52A1\u6267\u884C\u51FA\u9519", descEn: "Multithreaded task execution error",
-    fixZh: "\xE6\x9F\xA5\xE7\x9C\x8B\xE5\xBC\x82\xE5\xB8\xB8\xE8\xAF\xA6\xE6\x83\x85\u83B7\u53D6\u66F4\u591A\u4FE1\u606F\uFF0C\u901A\u5E38\u662F\u6A21\u7EC4\u7EBF\u7A0B\u5B89\u5168\u95EE\u9898\u3002",
+    fixZh: "查看异常详情\u83B7\u53D6\u66F4\u591A\u4FE1\u606F\uFF0C\u901A\u5E38\u662F\u6A21\u7EC4\u7EBF\u7A0B\u5B89\u5168\u95EE\u9898\u3002",
     fixEn: "Check the exception details for more info. Usually a mod thread-safety issue.",
   },
   {
@@ -305,7 +305,7 @@ const P: ErrorPattern[] = [
     category: "general", severity: "high",
     titleZh: "\u52A0\u8F7D\u5931\u8D25", titleEn: "Failed to Load",
     descZh: "\u6E38\u620F\u65E0\u6CD5\u52A0\u8F7D\u67D0\u4E2A\u5FC5\u8981\u8D44\u6E90", descEn: "Game could not load a required resource",
-    fixZh: "\xE6\xA3\x80\xE6\x9F\xA5\u6E38\u620F\u6587\u4EF6\u5B8C\u6574\u6027\uFF0C\u5C1D\u8BD5\u91CD\u65B0\u5B89\u88C5\u6E38\u620F\u5B9E\u4F8B\u3002",
+    fixZh: "检查\u6E38\u620F\u6587\u4EF6\u5B8C\u6574\u6027\uFF0C\u5C1D\u8BD5\u91CD\u65B0\u5B89\u88C5\u6E38\u620F\u5B9E\u4F8B\u3002",
     fixEn: "Check game file integrity. Try reinstalling the game instance.",
   },
 
@@ -315,7 +315,7 @@ const P: ErrorPattern[] = [
     category: "crash", severity: "high",
     titleZh: "\u5D29\u6E83\u62A5\u544A", titleEn: "Crash Report",
     descZh: "\u6E38\u620F\u53D1\u751F\u4E25\u91CD\u5D29\u6E83\u751F\u6210\u4E86\u5D29\u6E83\u62A5\u544A", descEn: "Game has crashed and generated a crash report",
-    fixZh: "\xE6\x9F\xA5\xE7\x9C\x8B\u5D29\u6E83\u62A5\u544A\u8BE6\u60C5\uFF0C\u901A\u5E38\u662F\u6A21\u7EC4\u51B2\u7A81\u6216\u517C\u5BB9\u6027\u95EE\u9898\u3002\n\u4E5F\u53EF\u4EE5\u641C\u7D22\u5D29\u6E83\u62A5\u544A\u4E2D\u7684\u5173\u952E\u9519\u8BEF\u4FE1\u606F\u3002",
+    fixZh: "查看\u5D29\u6E83\u62A5\u544A\u8BE6\u60C5\uFF0C\u901A\u5E38\u662F\u6A21\u7EC4\u51B2\u7A81\u6216\u517C\u5BB9\u6027\u95EE\u9898\u3002\n\u4E5F\u53EF\u4EE5\u641C\u7D22\u5D29\u6E83\u62A5\u544A\u4E2D\u7684\u5173\u952E\u9519\u8BEF\u4FE1\u606F\u3002",
     fixEn: "Check the crash report details. Usually a mod conflict or compatibility issue.\nAlso search for key error messages in the crash report.",
   },
 
@@ -325,7 +325,7 @@ const P: ErrorPattern[] = [
     category: "general", severity: "low",
     titleZh: "\u6E38\u620F\u7EBF\u7A0B\u5F02\u5E38", titleEn: "Game Thread Exception",
     descZh: "\u6E38\u620F\u4E3B\u7EBF\u7A0B\u6216\u7F51\u7EDC\u7EBF\u7A0B\u51FA\u9519", descEn: "Game main thread or network thread error",
-    fixZh: "\xE6\x9F\xA5\xE7\x9C\x8B\u5177\u4F53\u5F02\u5E38\u7C7B\u578B\uFF0C\u53EF\u80FD\u662F\u7F51\u7EDC\u95EE\u9898\u6216\u6A21\u7EC4\u95EE\u9898\u3002",
+    fixZh: "查看\u5177\u4F53\u5F02\u5E38\u7C7B\u578B\uFF0C\u53EF\u80FD\u662F\u7F51\u7EDC\u95EE\u9898\u6216\u6A21\u7EC4\u95EE\u9898\u3002",
     fixEn: "Check the specific exception type. Could be a network or mod issue.",
   },
   {
@@ -333,7 +333,7 @@ const P: ErrorPattern[] = [
     category: "general", severity: "high",
     titleZh: "\u6E38\u620F\u5F02\u5E38", titleEn: "Game Exception",
     descZh: "\u6E38\u620F\u9047\u5230\u4E86\u672A\u5904\u7406\u7684\u5F02\u5E38", descEn: "Game encountered an unhandled exception",
-    fixZh: "\xE6\xA0\xB9\xE6\x8D\xAE\u5F02\u5E38\u4FE1\u606F\u5B9A\u4F4D\u95EE\u9898\u3002\u67E5\u770B\u5806\u6808\u8DDF\u8E2A\u4E2D\u63D0\u53CA\u7684\u6A21\u7EC4\u540D\u79F0\u3002",
+    fixZh: "根据\u5F02\u5E38\u4FE1\u606F\u5B9A\u4F4D\u95EE\u9898\u3002\u67E5\u770B\u5806\u6808\u8DDF\u8E2A\u4E2D\u63D0\u53CA\u7684\u6A21\u7EC4\u540D\u79F0\u3002",
     fixEn: "Locate the issue based on the exception info. Check the stack trace for mentioned mod names.",
   },
   {
@@ -341,7 +341,7 @@ const P: ErrorPattern[] = [
     category: "general", severity: "high",
     titleZh: "\u5B9E\u4F53/\u65B9\u5757\u5B9E\u4F53\u5F02\u5E38", titleEn: "Entity / Block Entity Error",
     descZh: "\u6E38\u620F\u4E2D\u7684\u67D0\u4E2A\u5B9E\u4F53\u6216\u65B9\u5757\u5B9E\u4F53\u51FA\u9519", descEn: "An entity or block entity in the game encountered an error",
-    fixZh: "\xE9\x80\x9A\xE5\xB8\xB8\u7531\u6A21\u7EC4\u6DFB\u52A0\u7684\u5B9E\u4F53\u6216\u65B9\u5757\u5F15\u8D77\u3002\n\u5C1D\u8BD5\u79FB\u9664\u76F8\u5173\u6A21\u7EC4\u6216\u4F7F\u7528 /kill @e [type=...] \u5220\u9664\u95EE\u9898\u5B9E\u4F53\u3002",
+    fixZh: "通常\u7531\u6A21\u7EC4\u6DFB\u52A0\u7684\u5B9E\u4F53\u6216\u65B9\u5757\u5F15\u8D77\u3002\n\u5C1D\u8BD5\u79FB\u9664\u76F8\u5173\u6A21\u7EC4\u6216\u4F7F\u7528 /kill @e [type=...] \u5220\u9664\u95EE\u9898\u5B9E\u4F53\u3002",
     fixEn: "Usually caused by entities or blocks added by mods.\nTry removing the relevant mod, or use commands to remove problematic entities.",
   },
   {
@@ -349,7 +349,7 @@ const P: ErrorPattern[] = [
     category: "general", severity: "high",
     titleZh: "\u4E16\u754C\u52A0\u8F7D\u5931\u8D25", titleEn: "World Load Failed",
     descZh: "\u65E0\u6CD5\u52A0\u8F7D\u6E38\u620F\u4E16\u754C", descEn: "Cannot load the game world",
-    fixZh: "\xE4\xB8\x96\xE7\x95\x8C\u6587\u4EF6\u53EF\u80FD\u635F\u574F\u3002\u5C1D\u8BD5\u6062\u590D\u5907\u4EFD\u6216\u4F7F\u7528\u672B\u5EA7\u7AEF\u6267\u884C\u3002\n\u5C1D\u8BD5\u79FB\u9664\u6700\u8FD1\u6DFB\u52A0\u7684\u6A21\u7EC4\u3002",
+    fixZh: "世界\u6587\u4EF6\u53EF\u80FD\u635F\u574F\u3002\u5C1D\u8BD5\u6062\u590D\u5907\u4EFD\u6216\u4F7F\u7528\u672B\u5EA7\u7AEF\u6267\u884C\u3002\n\u5C1D\u8BD5\u79FB\u9664\u6700\u8FD1\u6DFB\u52A0\u7684\u6A21\u7EC4\u3002",
     fixEn: "World files may be corrupted. Try restoring a backup or using MCEdit.\nTry removing recently added mods.",
   },
   {
@@ -357,8 +357,17 @@ const P: ErrorPattern[] = [
     category: "memory", severity: "critical",
     titleZh: "\u5185\u5B58\u4E0D\u8DB3\uFF08\u5806\u7A7A\u95F4\uFF09", titleEn: "Out of Heap Space",
     descZh: "Java \u5806\u5185\u5B58\u5DF2\u7528\u5C3D", descEn: "Java heap space exhausted",
-    fixZh: "\xE5\xA2\x9E\u5927\u5206\u914D\u7684\u5185\u5B58\u91CF\uFF0C\u6216\u51CF\u5C11\u6A21\u7EC4\u6570\u91CF\u3002\n\u68C0\u67E5\u662F\u5426\u6709\u5185\u5B58\u6CC4\u6F0F\u7684\u6A21\u7EC4\u3002",
+    fixZh: "增\u5927\u5206\u914D\u7684\u5185\u5B58\u91CF\uFF0C\u6216\u51CF\u5C11\u6A21\u7EC4\u6570\u91CF\u3002\n\u68C0\u67E5\u662F\u5426\u6709\u5185\u5B58\u6CC4\u6F0F\u7684\u6A21\u7EC4\u3002",
     fixEn: "Increase allocated memory, or reduce the number of mods.\nCheck for memory-leaking mods.",
+  },
+  {
+    re: /exit code|process exited/i,
+    category: "jvm", severity: "high",
+    titleZh: "游戏进程退出", titleEn: "Game Process Exited",
+    descZh: "游戏进程已结束，退出代码会被进一步解析",
+    descEn: "Game process ended; the exit code is parsed separately",
+    fixZh: "结合日志中的其他错误信息定位具体原因。",
+    fixEn: "Check other error messages in the log to identify the cause.",
   },
 ];
 

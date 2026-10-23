@@ -21,7 +21,24 @@ export type LocaleKey =
   | "fix.memory" | "fix.modConflict" | "fix.driverUpdate" | "fix.networkCheck" | "fix.javaUpdate"
   | "analysis.patternCount" | "analysis.topIssues" | "analysis.relatedMods"
   | "analysis.possibleCauses" | "analysis.errorContext" | "analysis.stackTrace"
-  | "version.title" | "version.author" | "version.pluginVersion" | "version.updated";
+  | "version.title" | "version.author" | "version.pluginVersion" | "version.updated"
+  | "crash.summaryTitle" | "crash.description" | "crash.suspectedMods" | "crash.causedBy" | "crash.exception"
+  | "settings.analyzeLatest" | "settings.fetchingLatest" | "settings.noInstance" | "settings.latestFail"
+  | "verdict.good" | "verdict.critical" | "verdict.high" | "verdict.other" | "verdict.topIssue"
+  | "verdict.source" | "verdict.copyReport" | "verdict.copied"
+  | "source.manual" | "source.latest"
+  | "settings.searchPlaceholder" | "settings.filterSeverity" | "settings.filterCategory"
+  | "settings.all" | "settings.noMatch" | "settings.resetFilters"
+  | "settings.fixedProgress" | "settings.markFixed" | "settings.rawLog" | "settings.cause"
+  | "settings.copy" | "settings.dragHint" | "settings.lines" | "settings.analyzing"
+  | "settings.emptyState" | "settings.emptyStateHint"
+  | "crash.tabSummary" | "crash.tabIssues" | "crash.tabLog"
+  | "crash.openFull" | "crash.openLogWindow" | "crash.noReportStructure"
+  | "widget.analyzeLatest" | "widget.reanalyze" | "widget.details" | "widget.fetching"
+  | "widget.ready" | "widget.titleWithCount"
+  | "settings.truncated" | "settings.previewTruncated" | "settings.analyzingPercent"
+  | "settings.simpleFix" | "verdict.quickFix" | "crash.simpleModFix"
+  | "help.title" | "help.body" | "help.copyAndOpen" | "help.reportFooter";
 
 type LocaleMap = Record<LocaleKey, string>;
 
@@ -63,6 +80,39 @@ const zh: LocaleMap = {
   "analysis.errorContext": "\u9519\u8BEF\u4E0A\u4E0B\u6587", "analysis.stackTrace": "\u5806\u6808\u8DDF\u8E2A",
   "version.title": "\u5173\u4E8E", "version.author": "\u4F5C\u8005", "version.pluginVersion": "\u63D2\u4EF6\u7248\u672C",
   "version.updated": "\u66F4\u65B0\u65E5\u671F",
+  "crash.summaryTitle": "\u5D29\u6E83\u62A5\u544A\u6458\u8981", "crash.description": "\u63CF\u8FF0",
+  "crash.suspectedMods": "\u7591\u4F3C\u6A21\u7EC4", "crash.causedBy": "\u9519\u8BEF\u94FE", "crash.exception": "\u5F02\u5E38",
+  "settings.analyzeLatest": "\u5206\u6790\u5F53\u524D\u5B9E\u4F8B\u65E5\u5FD7", "settings.fetchingLatest": "\u6B63\u5728\u8BFB\u53D6\u5B9E\u4F8B\u65E5\u5FD7...",
+  "settings.noInstance": "\u672A\u9009\u62E9\u5B9E\u4F8B\uFF0C\u8BF7\u5148\u5728\u542F\u52A8\u5668\u4E2D\u9009\u62E9\u6E38\u620F\u5B9E\u4F8B", "settings.latestFail": "\u8BFB\u53D6\u5B9E\u4F8B\u65E5\u5FD7\u5931\u8D25",
+  "verdict.good": "未发现常见错误", "verdict.critical": "发现 {0} 个致命问题，建议优先处理",
+  "verdict.high": "发现 {0} 个严重问题", "verdict.other": "发现 {0} 个问题",
+  "verdict.topIssue": "优先关注", "verdict.source": "来源",
+  "verdict.copyReport": "复制诊断报告", "verdict.copied": "已复制到剪贴板",
+  "source.manual": "手动粘贴", "source.latest": "{0} · latest.log",
+  "settings.searchPlaceholder": "搜索问题、关键字...",
+  "settings.filterSeverity": "等级", "settings.filterCategory": "分类", "settings.all": "全部",
+  "settings.noMatch": "没有匹配的问题，试试调整筛选条件", "settings.resetFilters": "重置筛选",
+  "settings.fixedProgress": "已处理 {0}/{1}", "settings.markFixed": "标记为已处理",
+  "settings.rawLog": "日志原文", "settings.cause": "原因", "settings.copy": "复制",
+  "settings.dragHint": "拖入 .log / .txt 文件，或点击选择", "settings.lines": "{0} 行",
+  "settings.analyzing": "正在分析...", "settings.emptyState": "还没有分析结果",
+  "settings.emptyStateHint": "粘贴日志、拖入文件，或直接分析当前实例",
+  "crash.tabSummary": "摘要", "crash.tabIssues": "问题 ({0})", "crash.tabLog": "原始日志",
+  "crash.openFull": "在设置页打开完整分析", "crash.openLogWindow": "打开日志窗口",
+  "crash.noReportStructure": "未检测到标准崩溃报告结构，以下为模式匹配结果",
+  "widget.analyzeLatest": "分析当前实例", "widget.reanalyze": "重新分析",
+  "widget.details": "查看详情", "widget.fetching": "正在读取实例日志...",
+  "widget.ready": "分析当前实例的最新日志，快速排查启动问题",
+  "widget.titleWithCount": "日志分析 · 共 {0} 项",
+  "settings.truncated": "日志较大，已仅分析末尾部分",
+  "settings.previewTruncated": "日志较大，输入框仅显示末尾内容",
+  "settings.analyzingPercent": "正在分析... {0}%",
+  "settings.simpleFix": "小白解法", "verdict.quickFix": "先试这个",
+  "crash.simpleModFix": "先把上面列出的模组移出 mods 文件夹再启动；能进游戏就说明是其中之一，再逐个放回。",
+  "help.title": "还是解决不了？",
+  "help.body": "把诊断报告复制下来，粘贴到 DeepSeek 等 AI 网页版，告诉它你的游戏版本和操作步骤，通常能得到更具体的排查建议。",
+  "help.copyAndOpen": "复制报告并打开 DeepSeek",
+  "help.reportFooter": "还是解决不了？把这份报告粘贴到 DeepSeek 等 AI 助手继续提问。",
 };
 
 const en: LocaleMap = {
@@ -97,6 +147,41 @@ const en: LocaleMap = {
   "analysis.errorContext": "Error Context", "analysis.stackTrace": "Stack Trace",
   "version.title": "About", "version.author": "Author", "version.pluginVersion": "Plugin Version",
   "version.updated": "Updated",
+  "crash.summaryTitle": "Crash Report Summary", "crash.description": "Description",
+  "crash.suspectedMods": "Suspected Mods", "crash.causedBy": "Caused By",
+  "settings.analyzeLatest": "Analyze Instance Log", "settings.fetchingLatest": "Fetching instance log...",
+  "settings.noInstance": "No instance selected. Please select a game instance in the launcher first.",
+  "settings.latestFail": "Failed to read instance log",
+  "verdict.good": "No common issues found", "verdict.critical": "{0} critical issue(s) found — fix these first",
+  "verdict.high": "{0} high-severity issue(s) found", "verdict.other": "{0} issue(s) found",
+  "verdict.topIssue": "Focus", "verdict.source": "Source",
+  "verdict.copyReport": "Copy Report", "verdict.copied": "Copied to clipboard",
+  "source.manual": "Pasted content", "source.latest": "{0} · latest.log",
+  "settings.searchPlaceholder": "Search issues or keywords...",
+  "settings.filterSeverity": "Severity", "settings.filterCategory": "Category", "settings.all": "All",
+  "settings.noMatch": "No matching issues. Try adjusting the filters.", "settings.resetFilters": "Reset filters",
+  "settings.fixedProgress": "Fixed {0}/{1}", "settings.markFixed": "Mark as fixed",
+  "settings.rawLog": "Log", "settings.cause": "Cause", "settings.copy": "Copy",
+  "settings.dragHint": "Drop a .log / .txt file here, or click to select", "settings.lines": "{0} line(s)",
+  "settings.analyzing": "Analyzing...", "settings.emptyState": "No analysis yet",
+  "settings.emptyStateHint": "Paste a log, drop a file, or analyze the current instance",
+  "crash.tabSummary": "Summary", "crash.tabIssues": "Issues ({0})", "crash.tabLog": "Raw Log",
+  "crash.openFull": "Open full analysis in settings", "crash.openLogWindow": "Open Log Window",
+  "crash.noReportStructure": "No standard crash report detected; showing pattern matches",
+  "widget.analyzeLatest": "Analyze Instance", "widget.reanalyze": "Re-analyze",
+  "widget.details": "Details", "widget.fetching": "Reading instance log...",
+  "widget.ready": "Analyze the selected instance's latest log to spot startup issues",
+  "widget.titleWithCount": "Log Probe · {0} issue(s)",
+  "crash.exception": "Exception",
+  "settings.truncated": "Large log: only the tail was analyzed",
+  "settings.previewTruncated": "Large log: the editor shows the tail only",
+  "settings.analyzingPercent": "Analyzing... {0}%",
+  "settings.simpleFix": "Simple fix", "verdict.quickFix": "Try this first",
+  "crash.simpleModFix": "Move the listed mods out of the mods folder and launch; if it works, one of them is the culprit — add them back one by one.",
+  "help.title": "Still stuck?",
+  "help.body": "Copy the diagnostic report and paste it into DeepSeek (or another AI chat), along with your game version and what you did. It usually gives more specific steps.",
+  "help.copyAndOpen": "Copy report & open DeepSeek",
+  "help.reportFooter": "Still stuck? Paste this report into DeepSeek or another AI assistant for further help.",
 };
 
 const LANG_KEY = "lp_lang";

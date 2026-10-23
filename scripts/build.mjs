@@ -23,10 +23,14 @@ function cleanBom(filePath) {
 }
 
 async function main() {
+  const args = process.argv.slice(2);
+  const isRelease = args.includes("--release");
   const manifest = readJson(path.join(root, "sjmcl.ext.json"));
   const version = manifest.version;
+  // dev builds carry a suffix so they are never mistaken for a release package
+  const packageSuffix = isRelease ? "" : "-dev";
   const pkgDir = path.join(distDir, manifest.identifier);
-  const archivePath = path.join(distDir, manifest.identifier + "-" + version + ".sjmclx");
+  const archivePath = path.join(distDir, manifest.identifier + "-" + version + packageSuffix + ".sjmclx");
   const frontendPath = path.join(pkgDir, manifest.frontend.entry);
 
   // Clean BOM from all source files
@@ -106,14 +110,19 @@ async function main() {
   });
   writeFileSync(archivePath, zipped);
 
-  // Copy to output root
-  const outName = "org.yoshino.Log_Probe-" + version + ".sjmclx";
+  // Copy to output root (non-fatal: Windows AV/locks can intermittently block overwrite)
+  const outName = manifest.identifier + "-" + version + packageSuffix + ".sjmclx";
   const outPath = path.join(root, "..", outName);
-  cpSync(archivePath, outPath, { force: true });
+  try {
+    rmSync(outPath, { force: true });
+    cpSync(archivePath, outPath, { force: true });
+    console.log("Output: " + outPath);
+  } catch (e) {
+    console.warn("WARN: failed to copy package to project parent dir: " + (e && e.message ? e.message : e));
+  }
 
   console.log("Built " + pkgDir);
   console.log("Packed " + archivePath);
-  console.log("Output: " + outPath);
 }
 
 main().catch(e => { console.error("Build failed:", e.message); process.exitCode = 1; });

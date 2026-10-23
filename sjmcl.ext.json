@@ -3,7 +3,7 @@
   "name": "Log Probe",
   "description": "Analyze Minecraft error logs, identify common problems, and provide fix suggestions.",
   "author": "hemekewayoshino",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "frontend": {
     "entry": "frontend/index.js"
   },

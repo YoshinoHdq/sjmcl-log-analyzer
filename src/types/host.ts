@@ -62,6 +62,7 @@ export interface ExtensionAbilityActions {
   request: (input: URL | Request | string, init?: RequestInit) => Promise<Response>;
   requestText: (url: string, init?: RequestInit, encoding?: string) => Promise<string>;
   invoke: <T = unknown>(command: string, payload?: Record<string, unknown>) => Promise<T>;
+  toast: (options: Record<string, unknown>) => unknown;
   logger: Record<string, (...args: any[]) => void>;
   reloadSelf: () => void;
   updateSelf: (src: string, newVersion: string) => Promise<void>;
@@ -154,6 +155,9 @@ export type ExtensionSlotContextMap = {
   };
   [ExtensionUISlotKey.GameErrorWindowOperations]: {
     launchingId: number;
+    instanceId?: string;
+    summary?: Record<string, any> | undefined;
+    javaInfo?: Record<string, any> | undefined;
   };
 } & {
   [K in

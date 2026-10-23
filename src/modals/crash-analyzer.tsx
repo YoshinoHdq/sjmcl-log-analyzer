@@ -1,14 +1,22 @@
 import type { ExtensionFactoryApi } from "../types/host";
-import { getSavedLang, createT, t } from "../engine/locale";
-import { analyzeLog, AnalysisResult } from "../engine/analyzer";
+import { getSavedLang, createT } from "../engine/locale";
+import { analyzeLogAsync, AnalysisResult } from "../engine/analyzer";
+import { createCrashSummaryBox } from "../components/crash-summary";
+import { createVerdictCard } from "../components/verdict-card";
+import { createIssueList } from "../components/issue-list";
+import { createIcons } from "../components/icons";
 
 export function createCrashAnalyzer(api: ExtensionFactoryApi) {
   const { React } = api;
   const host = api.getHostContext();
   const C = api.ChakraUI;
+  const CrashSummaryBox = createCrashSummaryBox(api);
+  const VerdictCard = createVerdictCard(api);
+  const IssueList = createIssueList(api);
+  const Icons = createIcons(api);
 
   return function CrashAnalyzer(props: { params?: any; close: () => void }) {
-    const lang = getSavedLang();
+    const [lang] = host.state.useExtensionState("lang", getSavedLang());
     const _ = createT(lang);
     const [logText, setLogText] = React.useState("");
     const [result, setResult] = React.useState<AnalysisResult | null>(null);
@@ -17,81 +25,117 @@ export function createCrashAnalyzer(api: ExtensionFactoryApi) {
     const [instanceInfo, setInstanceInfo] = React.useState("");
     const fileRef = React.useRef<HTMLInputElement>(null);
 
+    const surfaceBg = C.useColorModeValue("blackAlpha.50", "whiteAlpha.50");
+    const borderCol = C.useColorModeValue("blackAlpha.100", "whiteAlpha.200");
+    const codeBg = C.useColorModeValue("blackAlpha.50", "blackAlpha.400");
+
+    const ctx = props.params;
+    const launchingId = ctx && typeof ctx.launchingId === "number" ? ctx.launchingId : undefined;
+
     React.useEffect(function () {
-      var ctx = props.params;
-      var cl = lang;
-      if (ctx && ctx.summary) {
-        var si = ctx.summary;
-        setInstanceInfo(si.name + " (" + si.version + ", " + (si.modLoader?.loaderType || "Unknown") + ")");
-      }
-      if (ctx && ctx.launchingId) {
-        setStatusText(cl === "zh" ? "正在获取游戏日志..." : "Fetching game log...");
-        host.actions.invoke("retrieve_game_log", { launchingId: ctx.launchingId })
-          .then(function (resp: any) {
-            var lines = null;
-            if (resp && typeof resp === "object") {
-              if (resp.contents && Array.isArray(resp.contents)) lines = resp.contents;
-              else if (resp.data && resp.data.contents && Array.isArray(resp.data.contents)) lines = resp.data.contents;
-              else if (resp.data && Array.isArray(resp.data)) lines = resp.data;
-            }
-            if (!lines && Array.isArray(resp)) lines = resp;
-            if (!lines && typeof resp === "string" && resp.length > 0) lines = resp.split("\n");
-            if (lines && lines.length > 0) {
-              var text = lines.join("\n");
-              setLogText(text);
-              setStatusText(cl === "zh" ? "正在分析..." : "Analyzing...");
-              var r = analyzeLog(text);
-              if (r && r.issues.length > 0) { setResult(r); setStatusText(""); }
-              else { setStatusText(cl === "zh" ? "分析完成" : "Analysis done"); }
+      let cancelled = false;
+
+      async function run() {
+        if (ctx && ctx.summary) {
+          const si = ctx.summary;
+          setInstanceInfo(si.name + " (" + si.version + ", " + (si.modLoader?.loaderType || "Unknown") + ")");
+        }
+        if (launchingId === undefined) {
+          if (!cancelled) {
+            setStatusText(_("crash.noReportStructure"));
+            setLoading(false);
+          }
+          return;
+        }
+
+        setStatusText(lang === "zh" ? "正在获取游戏日志..." : "Fetching game log...");
+        try {
+          const resp = await host.actions.invoke("retrieve_game_log", { launchingId: launchingId });
+          if (cancelled) return;
+
+          const lines = Array.isArray(resp)
+            ? resp
+            : (typeof resp === "string" && resp.length > 0 ? resp.split("\n") : null);
+          if (lines && lines.length > 0) {
+            const text = lines.join("\n");
+            setLogText(text);
+            setStatusText(_("settings.analyzing"));
+            const r = await analyzeLogAsync(text, { shouldCancel: function () { return cancelled; } });
+            if (cancelled) return;
+            if (r) {
+              setResult(r);
+              setStatusText("");
             } else {
-              var respType = typeof resp;
-              var respPreview = "";
-              try { respPreview = JSON.stringify(resp).substring(0, 200); } catch(e) {}
-              setStatusText(cl === "zh"
-                ? "响应为空(type=" + respType + ", data=" + respPreview + ")。可手动粘贴"
-                : "Empty response(type=" + respType + ", data=" + respPreview + "). Paste manually.");
+              setStatusText(lang === "zh" ? "分析完成" : "Analysis done");
             }
-            setLoading(false);
-          })
-          .catch(function (err: any) {
-            var errMsg = typeof err === "string" ? err : (err && err.message ? err.message : String(err));
-            setStatusText(cl === "zh" ? "获取失败: " + errMsg : "Failed: " + errMsg);
-            setLoading(false);
-          });
-      } else {
-        setStatusText(cl === "zh" ? "没有崩溃上下文信息" : "No crash context");
-        setLoading(false);
+          } else {
+            setStatusText(lang === "zh"
+              ? "日志为空或尚未生成，可手动粘贴日志内容。"
+              : "Log is empty or not generated yet. Paste the log manually.");
+          }
+          if (!cancelled) setLoading(false);
+        } catch (err: any) {
+          if (cancelled) return;
+          const errMsg = typeof err === "string" ? err : (err && err.message ? err.message : String(err));
+          setStatusText((lang === "zh" ? "获取失败: " : "Failed: ") + errMsg);
+          setLoading(false);
+        }
       }
+
+      void run();
+      return function () { cancelled = true; };
     }, []);
 
-    function handleAnalyze() {
-      var text = logText.trim();
+    async function analyzeText(text: string) {
+      setLoading(true);
+      setStatusText(_("settings.analyzing"));
+      const r = await analyzeLogAsync(text);
+      if (r) {
+        setResult(r);
+        setStatusText("");
+      }
+      setLoading(false);
+      return r;
+    }
+
+    async function handleAnalyze() {
+      const text = logText.trim();
       if (!text) return;
-      var r = analyzeLog(text);
-      if (r) setResult(r);
+      await analyzeText(text);
     }
 
     function handleFileChange(e: any) {
-      var file = e.target.files?.[0];
+      const file = e.target.files?.[0];
       if (!file) return;
-      var reader = new FileReader();
+      const reader = new FileReader();
       reader.onload = function (ev: any) {
-        var text = ev.target?.result;
-        if (typeof text === "string") { setLogText(text); var r = analyzeLog(text); if (r) setResult(r); }
+        const text = ev.target?.result;
+        if (typeof text === "string") {
+          setLogText(text);
+          void analyzeText(text);
+        }
       };
       reader.readAsText(file);
       if (fileRef.current) fileRef.current.value = "";
     }
 
-    
+    async function openLogWindow() {
+      if (launchingId === undefined) return;
+      try {
+        await host.actions.invoke("open_game_log_window", { launchingId: launchingId });
+      } catch (e: any) {
+        const msg = typeof e === "string" ? e : (e && e.message) || String(e);
+        setStatusText(msg);
+      }
+    }
 
-    function sevColor(s: string) { var m: any = {critical:"red",high:"orange",medium:"yellow",low:"blue"}; return m[s] || "gray"; }
-    function sevLabel(s: string) { var m: any = {critical:_("sev.critical"),high:_("sev.high"),medium:_("sev.medium"),low:_("sev.low")}; return m[s] || s; }
-    function catLabel(c: string) { var km: any = {memory:"cat.memory",mod:"cat.mod",net:"cat.net",render:"cat.render",jvm:"cat.jvm",crash:"cat.crash",general:"cat.general"}; return _(km[c] || "cat.other"); }
-    function catColor(c: string) { var m: any = {memory:"red",mod:"red",net:"yellow",render:"orange",jvm:"purple",crash:"red",general:"cyan"}; return m[c] || "gray"; }
+    function openFullAnalysis() {
+      host.actions.navigate("/settings/extension/" + api.identifier);
+      props.close();
+    }
 
     return (
-      <C.VStack align="stretch" spacing={3} p={4}>
+      <C.VStack align="stretch" spacing={3} p={2}>
         <C.HStack justify="space-between" align="center">
           <C.HStack spacing={2}>
             <C.Text fontSize="md" fontWeight="bold">{_("crash.title")}</C.Text>
@@ -99,53 +143,93 @@ export function createCrashAnalyzer(api: ExtensionFactoryApi) {
           </C.HStack>
           <C.Button size="xs" variant="ghost" onClick={props.close}>{_("crash.close")}</C.Button>
         </C.HStack>
-        {instanceInfo ? <C.Box p={1.5} bg="rgba(49,130,206,0.08)" borderRadius="sm"><C.Text fontSize="xs" color="blue.200">{instanceInfo}</C.Text></C.Box> : null}
-        <C.Divider />
-        {loading ? <C.Box p={4} textAlign="center"><C.Text fontSize="sm">{statusText}</C.Text></C.Box> : (
-          <>
-            {statusText ? <C.Box p={2} bg="rgba(229,62,62,0.1)" borderRadius="md"><C.Text fontSize="xs" color="orange.200">{statusText}</C.Text></C.Box> : null}
-            {result && result.issues.length > 0 ? (
-              <C.Box>
-                <C.HStack spacing={2} mb={2} flexWrap="wrap">
-                  <C.Badge colorScheme="red" variant="solid" fontSize="2xs">{_("sev.critical") + ": " + result.criticalCount}</C.Badge>
-                  <C.Badge colorScheme="orange" variant="solid" fontSize="2xs">{_("sev.high") + ": " + result.highCount}</C.Badge>
-                  <C.Badge colorScheme="yellow" variant="solid" fontSize="2xs">{_("sev.medium") + ": " + result.medCount}</C.Badge>
-                  <C.Badge colorScheme="blue" variant="solid" fontSize="2xs">{_("sev.low") + ": " + result.lowCount}</C.Badge>
-                  <C.Text fontSize="xs" className="secondary-text">{_("settings.totalLines", String(result.totalLines))}</C.Text>
-                </C.HStack>
-                <C.VStack align="stretch" spacing={1} maxH="240px" overflowY="auto">
-                  {result.issues.slice(0, 8).map(function (issue, idx) {
-                    return (
-                      <C.Box key={idx} p={1.5} bg="rgba(255,255,255,0.03)" borderRadius="sm">
-                        <C.HStack spacing={2} align="center" mb={1}>
-                          <C.Badge colorScheme={sevColor(issue.severity)} variant="solid" fontSize="2xs">{sevLabel(issue.severity)}</C.Badge>
-                          <C.Badge colorScheme={catColor(issue.category)} variant="subtle" fontSize="2xs">{catLabel(issue.category)}</C.Badge>
-                          <C.Text fontSize="xs" fontWeight="medium" noOfLines={1}>{lang === "zh" ? issue.titleZh : issue.titleEn}</C.Text>
-                        </C.HStack>
-                        <C.Box bg="rgba(49,130,206,0.1)" borderLeft="2px solid" borderColor="blue.400" p={1} borderRadius="sm">
-                          <C.Text fontSize="xs" whiteSpace="pre-wrap" lineHeight={1.4} color="blue.200">{_("settings.suggestion") + ": " + (lang === "zh" ? issue.fixZh : issue.fixEn)}</C.Text>
-                        </C.Box>
-                      </C.Box>
-                    );
-                  })}
-                </C.VStack>
-              </C.Box>
-            ) : (
-              <C.Box>
-                <C.Box as="textarea" value={logText} onChange={function(e:any){setLogText(e.target.value)}}
-                  placeholder={lang === "zh" ? "粘贴崩溃报告或日志内容..." : "Paste crash report or log content..."}
-                  h="120px" p={2} fontSize="xs" fontFamily="monospace" borderWidth="1px" borderColor="whiteAlpha.300"
-                  borderRadius="md" bg="rgba(0,0,0,0.3)" color="inherit" resize="vertical" w="100%" _placeholder={{ opacity: 0.4 }} />
-                <C.HStack spacing={2} mt={2}>
-                  <C.Button size="sm" colorScheme="blue" onClick={handleAnalyze} isDisabled={!logText.trim()}>{_("app.analyze")}</C.Button>
-                  <C.Button size="xs" variant="outline" onClick={function(){if(fileRef.current)fileRef.current.click()}}>{_("settings.selectFile")}</C.Button>
-                </C.HStack>
-                <input ref={fileRef} type="file" accept=".log,.txt" style={{display:"none"}} onChange={handleFileChange} />
-              </C.Box>
-            )}
 
-          </>
+        {instanceInfo ? (
+          <C.Box px={2} py={1.5} bg={surfaceBg} borderWidth="1px" borderColor={borderCol} borderRadius="sm">
+            <C.Text fontSize="xs" className="secondary-text">{instanceInfo}</C.Text>
+          </C.Box>
+        ) : null}
+
+        {loading ? (
+          <C.Box p={4} bg={surfaceBg} borderWidth="1px" borderColor={borderCol} borderRadius="lg">
+            <C.HStack spacing={2} mb={3}>
+              <C.Spinner size="sm" color="blue.400" />
+              <C.Text fontSize="sm">{statusText || _("settings.analyzing")}</C.Text>
+            </C.HStack>
+            <C.SkeletonText noOfLines={4} spacing={2} />
+          </C.Box>
+        ) : result ? (
+          <C.Tabs variant="line" colorScheme="blue" size="sm" isLazy>
+            <C.TabList>
+              <C.Tab>{_("crash.tabSummary")}</C.Tab>
+              <C.Tab>{_("crash.tabIssues", result.issues.length)}</C.Tab>
+              <C.Tab>{_("crash.tabLog")}</C.Tab>
+            </C.TabList>
+            <C.TabPanels>
+              <C.TabPanel px={0} pt={3}>
+                <C.VStack align="stretch" spacing={3}>
+                  <VerdictCard result={result} lang={lang} source={instanceInfo || undefined} compact />
+                  {result.crashSummary ? (
+                    <CrashSummaryBox summary={result.crashSummary} lang={lang} />
+                  ) : (
+                    <C.Text fontSize="xs" className="secondary-text">{_("crash.noReportStructure")}</C.Text>
+                  )}
+                  {result.issues.length > 0 ? (
+                    <IssueList issues={result.issues.slice(0, 3)} lang={lang} compact />
+                  ) : null}
+                </C.VStack>
+              </C.TabPanel>
+              <C.TabPanel px={0} pt={3}>
+                <C.Box maxH="320px" overflowY="auto" pr={1}>
+                  <IssueList issues={result.issues} lang={lang} compact />
+                </C.Box>
+              </C.TabPanel>
+              <C.TabPanel px={0} pt={3}>
+                <C.Box bg={codeBg} p={2} borderRadius="md" maxH="320px" overflowY="auto">
+                  <C.Text fontSize="2xs" fontFamily="monospace" whiteSpace="pre-wrap" wordBreak="break-all" lineHeight={1.5}>
+                    {logText || _("settings.emptyLog")}
+                  </C.Text>
+                </C.Box>
+              </C.TabPanel>
+            </C.TabPanels>
+          </C.Tabs>
+        ) : (
+          <C.VStack align="stretch" spacing={2}>
+            {statusText ? (
+              <C.Alert status="warning" variant="subtle" borderRadius="md" fontSize="xs">{statusText}</C.Alert>
+            ) : null}
+            <C.Box
+              as="textarea"
+              value={logText}
+              onChange={function (e: any) { setLogText(e.target.value); }}
+              placeholder={lang === "zh" ? "粘贴崩溃报告或日志内容..." : "Paste crash report or log content..."}
+              h="140px" p={2} fontSize="2xs" fontFamily="monospace"
+              borderWidth="1px" borderColor={borderCol} borderRadius="md"
+              bg={codeBg} color="inherit" resize="vertical" w="100%"
+              _placeholder={{ opacity: 0.4 }}
+            />
+            <C.HStack spacing={2}>
+              <C.Button size="sm" colorScheme="blue" leftIcon={<Icons.Search size={14} />} onClick={handleAnalyze} isDisabled={!logText.trim()}>
+                {_("app.analyze")}
+              </C.Button>
+              <C.Button size="xs" variant="outline" leftIcon={<Icons.File size={13} />} onClick={function () { fileRef.current?.click(); }}>
+                {_("settings.selectFile")}
+              </C.Button>
+              <input ref={fileRef} type="file" accept=".log,.txt" style={{ display: "none" }} onChange={handleFileChange} />
+            </C.HStack>
+          </C.VStack>
         )}
+
+        <C.HStack spacing={2} flexWrap="wrap" pt={1}>
+          {launchingId !== undefined ? (
+            <C.Button size="xs" variant="outline" leftIcon={<Icons.Terminal size={13} />} onClick={openLogWindow}>
+              {_("crash.openLogWindow")}
+            </C.Button>
+          ) : null}
+          <C.Button size="xs" variant="ghost" onClick={openFullAnalysis}>
+            {_("crash.openFull")}
+          </C.Button>
+        </C.HStack>
       </C.VStack>
     );
   };
